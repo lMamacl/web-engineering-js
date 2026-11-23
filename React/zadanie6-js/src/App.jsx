@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import AddTodo from './AddToDo';
 import TaskList from './TaskList';
+import Scoreboard from './Scorebaord';
 
 let nextId = 3;
 const initialTodos = [
@@ -15,7 +16,7 @@ export default function TaskApp() {
   );
   function edition(){
     setTodos([
-    ...todos, {id: 3, title: 'SMERF', done: False}
+    ...todos, {id: 3, title: 'SMERF', done: false}
   ]);
   }
   function handleAddTodo(title) {
@@ -44,6 +45,7 @@ export default function TaskApp() {
 
   return (
     <>
+      <button onClick={edition}>Dodaj SMERF</button>
       <AddTodo
         onAddTodo={handleAddTodo}
       />
@@ -51,7 +53,8 @@ export default function TaskApp() {
         todos={todos}
         onChangeTodo={handleChangeTodo}
         onDeleteTodo={handleDeleteTodo}
-      />
+            />
+      <Scoreboard/>
     </>
   );
 }

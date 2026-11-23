@@ -22,5 +22,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "../zadanie6-js/src/TaskList.jsx", "../zadanie6-js/src/TaskApp.tsx"]
+  "include": ["src", "../zadanie6-js/src/TaskList.jsx", "../zadanie6-js/src/TaskApp.tsx", "../zadanie6-js/src/Scorebaord.tsx"]
 }
