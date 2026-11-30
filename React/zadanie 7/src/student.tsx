@@ -14,8 +14,8 @@ function Student() {
     new student_klasa('Tomasz', 'Kamiński', 22, [3.0, 2.0, 4.5]),
   ]);
   const [czyPokazacDodawanie, setCzyPokazacDodawanie] = useState<boolean>(false);
-  const [rozwinietyStudent, setRozwinietyStudent] = useState<student_klasa | null>(null);
-  const [edytowanyStudent, setEdytowanyStudent] = useState<student_klasa | null>(null);
+  //const [rozwinietyStudent, setRozwinietyStudent] = useState<student_klasa | null>(null);
+  //const [edytowanyStudent, setEdytowanyStudent] = useState<student_klasa | null>(null);
 
   /* MOŻNA BYŁO UŻYĆ student_klasa ale wtedy musimy, importować klasę do formularza, zakłądam że kod ma być czysty jeżeli bym to robił,
  na serwerze to walidacja była by po stronie serwera, więc frontend nie powinnien wogóle wiedzieć co się dzieje w tle.*/
