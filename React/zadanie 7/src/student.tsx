@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { student_klasa } from './student_klasa';
 import { DodajFormularzStudenta, type DaneStudenta } from './dodaj_studenta';
+import { EdytujStudenta } from './edytuj_studenta';
 
 import type { Ocena } from './student_klasa';
 
@@ -17,8 +18,10 @@ function Student() {
   const [studenci, setStudenci] = useState<student_klasa[]>(POCZATKOWI_STUDENCI);
   
   const [czyPokazacDodawanie, setCzyPokazacDodawanie] = useState<boolean>(false);
-  //const [rozwinietyStudent, setRozwinietyStudent] = useState<student_klasa | null>(null);
-  //const [edytowanyStudent, setEdytowanyStudent] = useState<student_klasa | null>(null);
+  const [rozwinietyId, setRozwinietyId] = useState<number | null>(null);
+
+  const [edytowanyId, setEdytowanyId] = useState<number | null>(null);
+  const edytowanyStudent = studenci.find((s) => s.id === edytowanyId) ?? null;
 
   function DodajStudenta(dane: DaneStudenta) {
     const nowyStudent = student_klasa.stworzNowegoStudenta(
@@ -36,26 +39,92 @@ function Student() {
     setStudenci((prev) => prev.filter((s) => s.id !== id));
   }
 
+  function zapiszEdycje(zaktualizowany: student_klasa) {
+    setStudenci((prev) =>
+      prev.map((s) => (s.id === zaktualizowany.id ? zaktualizowany : s))
+    );
+    setEdytowanyId(null);
+  }
+  
   return (
     <div>
       <h1>{tytulListy}</h1>
       <ul>
-        {studenci.map((student) => (
-          <li key={student.id}>
-            {student.id}. {student.imie} {student.nazwisko} (wiek: {student.wiek}) – 
-            Oceny: {student.oceny.length > 0 ? student.oceny.join(', ') : 'Brak ocen'}
-            <button onClick={() => usunStudenta(student.id)}>Usuń</button>
-          </li>
-        ))}
+        {studenci.map((student) => {
+          const czyRozwiniety = rozwinietyId === student.id;
+
+          return (
+            <li
+              key={student.id}
+              onClick={() => setRozwinietyId(czyRozwiniety ? null : student.id)}
+              style={{ cursor: 'pointer', marginBottom: '10px' }}
+            >
+              <strong>{student.imie} {student.nazwisko}</strong>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setEdytowanyId(student.id);
+                }}
+                style={{ marginLeft: '10px' }}
+              >
+                Edytuj
+              </button>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  usunStudenta(student.id);
+                }}
+                style={{ marginLeft: '10px' }}
+              >
+                Usuń
+              </button>
+
+              {czyRozwiniety && (
+                <div style={{ paddingLeft: '15px', marginTop: '5px' }}>
+                  <p>Wiek: {student.wiek}</p>
+                  <p>
+                    Oceny:{' '}
+                    {student.oceny.length === 0 ? (
+                      'Brak ocen'
+                    ) : (
+                      student.oceny.map((ocena, idx) => (
+                        <span
+                          key={idx}
+                          style={{
+                            color: ocena === 2 ? 'red' : 'inherit',
+                            fontWeight: ocena === 2 ? 'bold' : 'normal',
+                            marginRight: '6px',
+                          }}
+                        >
+                          {ocena.toFixed(1)}
+                        </span>
+                      ))
+                    )}
+                  </p>
+                </div>
+              )}
+            </li>
+          );
+        })}
       </ul>
+      
       <button onClick={() => setCzyPokazacDodawanie(true)}>
-      + Dodaj studenta
+        + Dodaj studenta
       </button>
+
       {czyPokazacDodawanie && (
         <DodajFormularzStudenta
-          onDodaj={DodajStudenta} 
-          onAnuluj={() => setCzyPokazacDodawanie(false)} 
+          onDodaj={DodajStudenta}
+          onAnuluj={() => setCzyPokazacDodawanie(false)}
         />
+      )}
+      {edytowanyStudent && (
+        <EdytujStudenta
+            key={edytowanyStudent.id}
+            student={edytowanyStudent}
+            onZapisz={zapiszEdycje}
+            onAnuluj={() => setEdytowanyId(null)}
+          />
       )}
     </div>
   );
