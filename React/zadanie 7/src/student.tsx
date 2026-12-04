@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { student_klasa } from './student_klasa';
-import { DodajFormularzStudenta } from './dodaj_studenta';
+import { DodajFormularzStudenta, type DaneStudenta } from './dodaj_studenta';
 
 import type { Ocena } from './student_klasa';
 
@@ -19,15 +19,6 @@ function Student() {
   const [czyPokazacDodawanie, setCzyPokazacDodawanie] = useState<boolean>(false);
   //const [rozwinietyStudent, setRozwinietyStudent] = useState<student_klasa | null>(null);
   //const [edytowanyStudent, setEdytowanyStudent] = useState<student_klasa | null>(null);
-
-  /* MOŻNA BYŁO UŻYĆ student_klasa ale wtedy musimy, importować klasę do formularza, zakłądam że kod ma być czysty jeżeli bym to robił,
- na serwerze to walidacja była by po stronie serwera, więc frontend nie powinnien wogóle wiedzieć co się dzieje w tle.*/
-  type DaneStudenta = {
-    imie: string;
-    nazwisko: string;
-    wiek: number;
-    oceny?: Ocena[];
-  };
 
   function DodajStudenta(dane: DaneStudenta) {
     const nowyStudent = student_klasa.stworzNowegoStudenta(

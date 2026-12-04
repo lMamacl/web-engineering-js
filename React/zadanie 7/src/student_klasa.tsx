@@ -1,4 +1,5 @@
 export type Ocena = 2 | 2.5 | 3 | 3.5 | 4 | 4.5 | 5;
+export const DOZWOLONE_OCENY: readonly Ocena[] = [2, 2.5, 3, 3.5, 4, 4.5, 5];
 
 export class student_klasa {
   private static _licznikId = 1;
@@ -27,8 +28,7 @@ export class student_klasa {
     if (!Number.isFinite(wiek) || wiek <= 0) {
       throw new Error('Wiek musi być liczbą większą od 0.');
     }
-    const dozwoloneOceny: number[] = [2, 2.5, 3, 3.5, 4, 4.5, 5];
-    if (oceny.some((o) => !dozwoloneOceny.includes(o))) {
+    if (oceny.some((o) => !DOZWOLONE_OCENY.includes(o))) {
       throw new Error('Oceny muszą wynosić: 2, 2.5, 3, 3.5, 4, 4.5 lub 5.');
     }
     this._id = id;
@@ -62,7 +62,7 @@ export class student_klasa {
       oceny);
   }
 
-  zaktualizuj(zmiany: Partial<Omit<{ imie: string; nazwisko: string; wiek: number; oceny: Ocena[] }, 'id'>>): student_klasa {
+  zaktualizuj(zmiany: Partial<{ imie: string; nazwisko: string; wiek: number; oceny: Ocena[] }>): student_klasa {
     return new student_klasa(
       this._id,
       zmiany.imie ?? this._imie,

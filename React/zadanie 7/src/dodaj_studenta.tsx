@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import type { Ocena } from './student_klasa';
+import { DOZWOLONE_OCENY, type Ocena } from './student_klasa';
 
 export type DaneStudenta = {
   imie: string;
@@ -26,7 +26,6 @@ export function DodajFormularzStudenta({ onDodaj, onAnuluj }: Props) {
 
 
     try {
-      const dozwoloneOceny: number[] = [2, 2.5, 3, 3.5, 4, 4.5, 5];
       const sparsowaneOceny: Ocena[] =
         oceny.trim() === ''
           ? []
@@ -39,7 +38,7 @@ export function DodajFormularzStudenta({ onDodaj, onAnuluj }: Props) {
               if (Number.isNaN(wartosc)) {
                 throw new Error(`Wprowadzona wartość "${wyczyszczonyElement}" nie jest poprawną liczbą.`);
               }
-              if (!dozwoloneOceny.includes(wartosc)) {
+              if (!DOZWOLONE_OCENY.includes(wartosc as Ocena)) {
                 throw new Error('Oceny muszą wynosić dokładnie: 2, 2.5, 3, 3.5, 4, 4.5 lub 5.');
               }
               return wartosc as Ocena;
