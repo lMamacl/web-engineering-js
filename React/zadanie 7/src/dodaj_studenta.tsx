@@ -1,15 +1,8 @@
 import { useState, type FormEvent } from 'react';
-import { DOZWOLONE_OCENY, type Ocena } from './student_klasa';
-
-export type DaneStudenta = {
-  imie: string;
-  nazwisko: string;
-  wiek: number;
-  oceny?: Ocena[];
-};
+import { StudentKlasa, parsujWiek } from './student_klasa';
 
 type Props = {
-  onDodaj: (dane: DaneStudenta) => void;
+  onDodaj: (nowyStudent: StudentKlasa) => void;
   onAnuluj: () => void;
 };
 
@@ -17,7 +10,6 @@ export function DodajFormularzStudenta({ onDodaj, onAnuluj }: Props) {
   const [imie, setImie] = useState('');
   const [nazwisko, setNazwisko] = useState('');
   const [wiek, setWiek] = useState('');
-  const [oceny, setOceny] = useState('');
   const [blad, setBlad] = useState('');
 
   function zarzadzajDodawaniem(e: FormEvent) {
@@ -26,42 +18,12 @@ export function DodajFormularzStudenta({ onDodaj, onAnuluj }: Props) {
 
 
     try {
-      const sparsowaneOceny: Ocena[] =
-        oceny.trim() === ''
-          ? []
-          : oceny.split(',').map((element) => {
-              const wyczyszczonyElement = element.trim();
-              if (wyczyszczonyElement === '') {
-                throw new Error('Pomiędzy przecinkami nie może być pustych wartości.');
-              }
-              const wartosc = Number(wyczyszczonyElement.replace(',', '.'));
-              if (Number.isNaN(wartosc)) {
-                throw new Error(`Wprowadzona wartość "${wyczyszczonyElement}" nie jest poprawną liczbą.`);
-              }
-              if (!DOZWOLONE_OCENY.includes(wartosc as Ocena)) {
-                throw new Error('Oceny muszą wynosić dokładnie: 2, 2.5, 3, 3.5, 4, 4.5 lub 5.');
-              }
-              return wartosc as Ocena;
-            });
-      
-      if (!imie.trim()) throw new Error('Imię studenta nie może być puste.');
-      if (!nazwisko.trim()) throw new Error('Nazwisko studenta nie może być puste.');
-      const sparsowanyWiek = wiek.trim() === '' ? NaN : Number(wiek);
-      if (Number.isNaN(sparsowanyWiek) || sparsowanyWiek <= 0) {
-        throw new Error('Wiek musi być liczbą większą od 0.');
-      }
-
-      onDodaj({
+      const nowyStudent = StudentKlasa.stworzNowegoStudenta(
         imie,
         nazwisko,
-        wiek: sparsowanyWiek,
-        oceny: sparsowaneOceny,
-      });
-
-      setImie('');
-      setNazwisko('');
-      setWiek('');
-      setOceny('');
+        parsujWiek(wiek)
+      );
+      onDodaj(nowyStudent);
     } catch (err) {
       setBlad(err instanceof Error ? err.message : 'Wystąpił nieoczekiwany błąd.');
     }
@@ -71,7 +33,7 @@ export function DodajFormularzStudenta({ onDodaj, onAnuluj }: Props) {
     <form onSubmit={zarzadzajDodawaniem}>
       <h2>Dodaj studenta</h2>
 
-      {blad && <p style={{ color: 'red', fontWeight: 'bold' }}>{blad}</p>}
+      {blad && <p className="blad">{blad}</p>}
 
       <div>
         <label>
@@ -95,14 +57,6 @@ export function DodajFormularzStudenta({ onDodaj, onAnuluj }: Props) {
       </div>
 
       <div>
-        <label>
-          Oceny (po przecinku):
-          <input
-            value={oceny}
-            onChange={(e) => setOceny(e.target.value)}
-            placeholder="np. 5.0, 4.5, 3"
-          />
-        </label>
       </div>
        <div>
         <button type="submit">Dodaj</button>

@@ -1,13 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import { student_klasa, type Ocena } from './student_klasa';
+import { StudentKlasa, parsujOcene, parsujWiek, type Ocena } from './student_klasa';
+
 
 type Props = {
-  student: student_klasa;
-  onZapisz: (zaktualizowany: student_klasa) => void;
+  student: StudentKlasa;
+  onZapisz: (zaktualizowany: StudentKlasa) => void;
   onAnuluj: () => void;
 };
-
-const DOZWOLONE_OCENY: number[] = [2, 2.5, 3, 3.5, 4, 4.5, 5];
 
 export function EdytujStudenta({ student, onZapisz, onAnuluj }: Props) {
   const [imie, setImie] = useState(student.imie);
@@ -19,14 +18,14 @@ export function EdytujStudenta({ student, onZapisz, onAnuluj }: Props) {
   const [blad, setBlad] = useState('');
 
   function dodajOcene() {
-    setBlad('');
-    const wartosc = Number(nowaOcena.trim().replace(',', '.'));
-    if (!nowaOcena.trim() || Number.isNaN(wartosc) || !DOZWOLONE_OCENY.includes(wartosc)) {
-      setBlad('Ocena musi wynosić: 2, 2.5, 3, 3.5, 4, 4.5 lub 5.');
-      return;
-    }
-    setOceny((prev) => [...prev, wartosc as Ocena]);
+  setBlad('');
+  try {
+    const ocena = parsujOcene(nowaOcena);
+    setOceny((prev) => [...prev, ocena]);
     setNowaOcena('');
+    } catch (err) {
+      setBlad(err instanceof Error ? err.message : 'Niepoprawna ocena.');
+    }
   }
 
   function obsluzZapis(e: FormEvent) {
@@ -36,7 +35,7 @@ export function EdytujStudenta({ student, onZapisz, onAnuluj }: Props) {
       const zaktualizowany = student.zaktualizuj({
         imie,
         nazwisko,
-        wiek: Number(wiek),
+        wiek: parsujWiek(wiek),
         oceny,
       });
       onZapisz(zaktualizowany);
@@ -48,7 +47,7 @@ export function EdytujStudenta({ student, onZapisz, onAnuluj }: Props) {
   return (
     <form onSubmit={obsluzZapis}>
       <h2>Edytuj studenta</h2>
-      {blad && <p style={{ color: 'red' }}>{blad}</p>}
+      {blad && <p className="blad">{blad}</p>}
 
       <div>
         <label>Imię: <input value={imie} onChange={(e) => setImie(e.target.value)} /></label>
@@ -60,7 +59,21 @@ export function EdytujStudenta({ student, onZapisz, onAnuluj }: Props) {
         <label>Wiek: <input type="number" value={wiek} onChange={(e) => setWiek(e.target.value)} /></label>
       </div>
       <div>
-        <p>Aktualne oceny: {oceny.length > 0 ? oceny.join(', ') : 'Brak'}</p>
+        <p>
+          Aktualne oceny:{' '}
+          {oceny.length === 0 ? (
+            'Brak'
+          ) : (
+            oceny.map((ocena, idx) => (
+              <span
+                key={idx}
+                className={ocena === 2 ? 'ocena ocena-negatywna' : 'ocena'}
+              >
+                {ocena.toFixed(1)}
+              </span>
+            ))
+          )}
+        </p>
         <input
           value={nowaOcena}
           onChange={(e) => setNowaOcena(e.target.value)}
